@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.tgz
+debug.log
+*.log
+
+# Local configuration written at runtime (contains your listener rules)
+responses-api-inject.json
+responses-api-inject-audit.jsonl
+.responses-api-inject.*.tmp
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

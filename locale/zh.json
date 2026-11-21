@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Responses API 请求注入",
+    "description": "通过本地回环中转，把任意字段注入 Responses API 请求体，无需改动 DSH 即可启用服务端工具（例如 web_search）。在「设置 → Responses API 请求注入」中配置端口与按域名匹配的规则，再把路由的 baseURL 指向 127.0.0.1:<端口>/<上游域名>/<路径>。发往 /responses 的请求会被改写并转发；因为中转能看到你的凭据，所以只允许绑定回环地址。配置保存在工作区旁的 responses-api-inject.json，监听器清空时该文件会被删除。"
+  }
+}
