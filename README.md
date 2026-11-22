@@ -83,4 +83,6 @@ This deliberately bypasses DSH's configuration system: writing through that syst
 
 ## Licence
 
-MIT
+MIT © Dstrue
+
+Developed with AI assistance (DeepSeek Harness agent).

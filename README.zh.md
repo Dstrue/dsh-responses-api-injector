@@ -108,4 +108,6 @@ pnpm pack
 
 ## 许可证
 
-MIT
+MIT © Dstrue
+
+在 AI 辅助下开发（DeepSeek Harness agent）。

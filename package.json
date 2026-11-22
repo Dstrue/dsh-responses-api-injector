@@ -12,9 +12,10 @@
     "proxy"
   ],
   "license": "MIT",
+  "author": "Dstrue",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/REPLACE_ME/responses-api-inject.git"
+    "url": "git+https://github.com/Dstrue/responses-api-inject.git"
   },
   "scripts": {
     "test": "node tests/relay.test.mjs && node tests/e2e.test.mjs && node tests/admin.test.mjs && node tests/file-persist.test.mjs",
