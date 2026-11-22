@@ -57,7 +57,7 @@ window.__ModuleLoader__.load({
       })
       const text = await response.text()
       try {
-        return { ...JSON.parse(text), httpStatus: response.status }
+        return JSON.parse(text)
       } catch {
         return { ok: false, message: `响应不是 JSON（HTTP ${response.status}）：${text.slice(0, 200)}` }
       }

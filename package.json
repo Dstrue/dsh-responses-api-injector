@@ -33,7 +33,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "README.zh.md",
+    "INTRO.zh.md"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

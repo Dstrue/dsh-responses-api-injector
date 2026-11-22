@@ -64,9 +64,6 @@ function resolveConfigPath(ctx) {
   return join(home, 'responses-api-inject.json')
 }
 
-/** 只依赖配置本身。 */
-export const inject = []
-
 /** 单个请求体的上限，与模型请求的实际体量匹配。 */
 const MAX_BODY_BYTES = 256 * 1024 * 1024
 
@@ -76,9 +73,9 @@ const ALLOWED_HOSTS = new Set(['127.0.0.1', '::1', 'localhost'])
 /**
  * 插件配置。
  *
- * 这里只保留一个可选的初始值：真正的持久化配置在 {@link CONFIG_PATH} 指向的
- * JSON 文件里，由设置页写入、插件启动时读取。两者都不经过 DSH 的配置系统，
- * 因此不会触发 HMR 事务或 Loader 重载。
+ * 这里只保留一个可选的初始值：真正的持久化配置在 profile 目录下的
+ * `responses-api-inject.json` 里，由设置页写入、插件启动时读取。两者都不经过
+ * DSH 的配置系统，因此不会触发 HMR 事务或 Loader 重载。
  */
 export const Config = z.object({
   listeners: z.array(z.object({
@@ -120,7 +117,7 @@ function normalizeListener(raw, index) {
 /**
  * 按协议选择上游传输。
  * @param url - 绝对上游地址。
- * @param options - 方法、头、请求体、信号。
+ * @param options - 方法与请求头；请求体另行写入。
  * @returns 出站请求对象。
  */
 function openUpstream(url, options) {
@@ -209,7 +206,7 @@ export function apply(ctx, config) {
   }
 
   /** 读取当前配置（供设置页初始化表单）。 */
-  const readListeners = () => ({ ok: true, listeners: active, configPath: CONFIG_PATH })
+  const readListeners = () => ({ ok: true, listeners: active })
 
   /** 管理端点只处理 /__relay/config，其余路径一律 404。 */
   const handleAdmin = async (req, res) => {
