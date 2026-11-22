@@ -1,6 +1,6 @@
 # responses-api-inject
 
-[English](README.md) | 中文
+[English](README.md) | [中文介绍](INTRO.zh.md) | **中文技术文档**
 
 通过本地回环中转，把任意字段注入 Responses API 请求体 —— 包括 `web_search` 这类只有服务端才会执行的内置工具。
 

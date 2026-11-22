@@ -2,6 +2,8 @@
 
 Inject arbitrary fields into Responses API request bodies — including provider-side tools such as `web_search` — through a loopback relay you configure in Settings.
 
+**English** | [中文介绍](INTRO.zh.md) | [中文技术文档](README.zh.md)
+
 ## Why
 
 Some providers expose server-side tools that only activate when the request body names them:
