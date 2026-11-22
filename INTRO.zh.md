@@ -126,13 +126,10 @@ pnpm pack
 
 ## 开发者
 
-66 项自动化测试，覆盖报文改写、转发、管理端点和配置持久化：
+纯 JavaScript，无构建步骤，改完直接生效。打包：
 
 ```bash
-node tests/relay.test.mjs
-node tests/e2e.test.mjs
-node tests/admin.test.mjs
-node tests/file-persist.test.mjs
+pnpm pack
 ```
 
 详细的技术说明见 [README.zh.md](README.zh.md)。

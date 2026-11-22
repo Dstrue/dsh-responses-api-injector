@@ -89,17 +89,8 @@ http://127.0.0.1:8787/token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 ## 开发
 
 ```bash
-# 运行测试（66 项）
-node tests/relay.test.mjs
-node tests/e2e.test.mjs
-node tests/admin.test.mjs
-node tests/file-persist.test.mjs
-
-# 打包
-pnpm pack
+pnpm pack    # 生成可安装的 .tgz
 ```
-
-测试使用独立端口与临时配置文件，不会影响正在运行的实例。
 
 ## 环境要求
 
