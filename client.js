@@ -18,6 +18,9 @@ window.__ModuleLoader__.load({
     /** 管理端点固定端口，与转发监听器无关。 */
     const ADMIN_PORT = 8786
 
+    /** 配置文件位置提示；真实路径由 Host 在保存结果里返回。 */
+    const CONFIG_PATH_HINT = 'profile 目录下的 responses-api-inject.json'
+
     /** 输入框通用样式。 */
     const fieldStyle = {
       padding: '6px 8px',
@@ -64,11 +67,10 @@ window.__ModuleLoader__.load({
     function JsonField({ label, hint, value, onCommit, placeholder }) {
       const [text, setText] = React.useState(() => JSON.stringify(value ?? [], null, 2))
       const [error, setError] = React.useState('')
-      const latest = React.useRef(value)
-      latest.current = value
 
+      // 外部值变化时重新格式化显示（例如保存后从 Host 读回）。
       React.useEffect(() => {
-        setText(JSON.stringify(latest.current ?? [], null, 2))
+        setText(JSON.stringify(value ?? [], null, 2))
       }, [value])
 
       const commit = () => {
@@ -262,7 +264,7 @@ window.__ModuleLoader__.load({
           }, busy ? '保存中…' : '保存'),
         ),
         h('div', { style: hintStyle },
-          '保存会写入 profile 的 cordis.patch.yml，插件随即重载，端口按新配置重建。',
+          `保存会写入 ${CONFIG_PATH_HINT}，端口按新配置就地重建，无需重启。`,
         ),
       )
     }

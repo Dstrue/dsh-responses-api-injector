@@ -7,7 +7,7 @@
  *
  * 只允许绑定回环地址：中转能看到调用方的凭据，绝不能暴露到其他机器。
  *
- * @module @local/responses-api-inject
+ * @module responses-api-inject
  */
 
 import { createServer, request as httpRequest } from 'node:http'
@@ -31,16 +31,13 @@ import {
 export const name = 'responses-api-inject'
 
 /**
- * 管理端点固定使用的端口。
+ * 管理端点端口。
  *
  * 它必须独立于转发监听器：没有监听器时仍要能保存第一个监听器，否则设置页
  * 无法初始化。因此这个端口总是绑定，与 `listeners` 的内容无关。
- */
-/**
- * 管理端点端口。
  *
- * 默认 8786；设置页与插件必须对同一个端口达成一致，因此这里固定默认值，
- * 需要变化时由环境变量显式覆盖（例如测试避让正在运行的实例）。
+ * 默认 8786；设置页与插件必须对同一个端口达成一致。需要变化时由环境变量
+ * 显式覆盖（例如测试避让正在运行的实例），此时设置页需同步修改。
  */
 const ADMIN_PORT = Number(process.env.RESPONSES_API_INJECT_ADMIN_PORT ?? 8786)
 
@@ -401,16 +398,16 @@ export function apply(ctx, config) {
     for (const entry of wanted.values()) bind(entry)
   }
 
-  // 先按配置里的初始值绑定，再异步读取配置文件覆盖并重建。
-  reconcile()
+  // 配置文件优先。启动时先读出文件再绑定一次，避免"按初始值绑定→再拆掉重建"的
+  // 两次端口抖动：代价是端口比纯同步路径晚一个 tick 就绪。
   void (async () => {
     const fromFile = await loadConfigFile()
-    // 配置文件为准；没有文件时保留配置里给的初始值。
+    // 文件存在则以它为准；文件缺失（首次使用）时保留配置里给的初始值。
     if (fromFile.length > 0 || active.length === 0) {
       active = fromFile
-      reconcile()
       ctx.logger.info('responses-api-inject：已从 %s 载入 %d 个监听器', CONFIG_PATH, fromFile.length)
     }
+    reconcile()
   })()
 
   ctx.effect(() => () => {
