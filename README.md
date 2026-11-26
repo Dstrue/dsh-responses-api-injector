@@ -62,12 +62,22 @@ Click **保存**. Changes take effect immediately — no restart, no plugin relo
 ## Where configuration lives
 
 ```
-C:\Users\Dstrue\Documents\deepseek-harness\dsh-responses-api-injector.json
+~/.dsh/profiles/<profile>/dsh-responses-api-injector.json
 ```
+
+Resolution order: `RESPONSES_API_INJECT_CONFIG_PATH` → the active profile directory → `DSH_HOME` or `~/.dsh`.
 
 A plain JSON file the plugin reads and writes directly. It is deleted when you save an empty listener list, so nothing is left behind when the plugin is unused.
 
 This deliberately bypasses DSH's configuration system: writing through that system requires a volatile schema field, and its write path compares the composed value against plain JSON, which never matches — every save is rejected. A file keeps the plugin independent of that machinery.
+
+## Admin endpoint
+
+The plugin always listens on `127.0.0.1:8786` for the Settings page to read and write its configuration (`GET`/`POST` `/__relay/config`). It is independent of the forwarding ports, so the first listener can be saved before any of them exist.
+
+**That endpoint has no authentication.** It binds loopback only; keep it to a machine whose local processes you trust.
+
+The port can be overridden with `RESPONSES_API_INJECT_ADMIN_PORT`, but the Settings page is built against 8786 — change one and the page stops finding the plugin.
 
 ## Limitations
 
@@ -79,7 +89,7 @@ This deliberately bypasses DSH's configuration system: writing through that syst
 ## Requirements
 
 - DSH NEXT with the `desktop` (or another) profile
-- `@deepseek-ai/schemastery` `~3.19.0`
+- `@deepseek-ai/schemastery` — resolved from the host at runtime and declared as an optional peer dependency (`^3.19.0`)
 
 ## Licence
 

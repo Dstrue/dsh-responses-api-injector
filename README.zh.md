@@ -86,6 +86,8 @@ http://127.0.0.1:8787/token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 
 **该端点无鉴权**，仅绑定回环地址，请确保本机环境可信。
 
+端口可用 `RESPONSES_API_INJECT_ADMIN_PORT` 覆盖，但设置页写死了 8786——改了它，设置页就找不到插件了。
+
 ## 开发
 
 ```bash
@@ -95,7 +97,7 @@ pnpm pack    # 生成可安装的 .tgz
 ## 环境要求
 
 - DSH NEXT（`desktop` 或其他 profile）
-- `@deepseek-ai/schemastery` `~3.19.0`
+- `@deepseek-ai/schemastery` —— 运行时由宿主提供，声明为可选的 peer 依赖（`^3.19.0`）
 
 ## 许可证
 

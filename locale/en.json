@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Responses API request injection",
-    "description": "Injects any field into Responses API request bodies through a loopback relay, so provider-side tools such as web_search can be enabled without patching DSH. Configure ports and per-host rules under Settings → Responses API request injection, then point a route's baseURL at 127.0.0.1:<port>/<upstream-host>/<path>. Requests to /responses are rewritten and forwarded; the relay binds loopback only because it sees your credentials. Config is stored in dsh-responses-api-injector.json beside the workspace and the file is removed when no listeners remain."
+    "description": "Injects any field into Responses API request bodies through a loopback relay, so provider-side tools such as web_search can be enabled without patching DSH. Configure ports and per-host rules under Settings → Responses API request injection, then point a route's baseURL at 127.0.0.1:<port>/<upstream-host>/<path>. Requests to /responses are rewritten and forwarded; the relay binds loopback only because it sees your credentials. Config lives in dsh-responses-api-injector.json inside the active profile directory, and the file is removed when no listeners remain."
   }
 }
