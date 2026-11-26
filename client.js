@@ -6,6 +6,9 @@
  * 保存由 Host 侧写入 dsh-responses-api-injector.json 并就地重建端口，
  * 不经过 DSH 的配置系统，因此不触发 HMR 事务或插件重载。
  *
+ * 文案全部走 ctx.locale；该服务缺席时（例如更早的宿主版本）退回中文词典，
+ * 页面照常可用——i18n 是可选的增强，不是运行前提。
+ *
  * @module dsh-responses-api-injector/client
  */
 
@@ -18,8 +21,75 @@ window.__ModuleLoader__.load({
     /** 管理端点固定端口，与转发监听器无关。 */
     const ADMIN_PORT = 8786
 
-    /** 配置文件位置提示；真实路径由 Host 在保存结果里返回。 */
-    const CONFIG_PATH_HINT = 'profile 目录下的 dsh-responses-api-injector.json'
+    /** 词典命名空间。 */
+    const NS = 'settings.responsesApiInject'
+
+    /** 全部界面文案：中文与英文各一套，键必须对应。 */
+    const DICT = {
+      zh: {
+        title: 'Responses API 请求注入',
+        intro: '在本地回环端口接收 Responses API 请求，按上游域名改写请求体后转发到真实地址。'
+          + '把某条路由的 baseURL 指向本机端口，就能在不改动 DSH 内部的前提下注入任意字段。',
+        loading: '正在读取当前配置…',
+        empty: '还没有监听器，点击下方按钮新建一个，然后点「保存」。',
+        addListener: '＋ 新建监听器',
+        save: '保存',
+        saving: '保存中…',
+        listener: '监听器',
+        enabled: '启用',
+        remove: '删除',
+        port: '端口',
+        bindHost: '绑定地址',
+        baseUrlPrefix: '路由的 baseURL 填：',
+        rulesTitle: '改写规则（按上游域名匹配）',
+        rulesHint: 'match：上游域名。set：直接写进请求体的字段，写什么就注入什么；其中 tools 追加而非覆盖。',
+        jsonInvalid: 'JSON 格式错误：{error}',
+        readFailed: '读取配置失败。',
+        unreachable: '无法连接管理端点 127.0.0.1:{port}：{error}。请确认插件已启用。',
+        saveRejected: '保存被拒绝：{message}',
+        saveFailed: '保存请求失败：{error}',
+        savedTo: '已保存，共 {count} 个监听器，端口已生效。',
+        footer: '保存会写入 {path}，端口按新配置就地重建，无需重启。',
+        configPath: 'profile 目录下的 dsh-responses-api-injector.json',
+      },
+      en: {
+        title: 'Responses API request injection',
+        intro: 'Receives Responses API requests on a loopback port, rewrites the body per upstream host, '
+          + 'and forwards them to the real endpoint. Point a route baseURL here to inject any field without patching DSH.',
+        loading: 'Reading the current configuration…',
+        empty: 'No listeners yet. Create one below, then press Save.',
+        addListener: '+ New listener',
+        save: 'Save',
+        saving: 'Saving…',
+        listener: 'Listener',
+        enabled: 'Enabled',
+        remove: 'Remove',
+        port: 'Port',
+        bindHost: 'Bind address',
+        baseUrlPrefix: 'Set the route baseURL to:',
+        rulesTitle: 'Rewrite rules (matched by upstream host)',
+        rulesHint: 'match: the upstream host. set: fields written straight into the request body — tools is appended rather than replaced.',
+        jsonInvalid: 'Invalid JSON: {error}',
+        readFailed: 'Could not read the configuration.',
+        unreachable: 'Cannot reach the admin endpoint at 127.0.0.1:{port}: {error}. Check that the plugin is enabled.',
+        saveRejected: 'The save was rejected: {message}',
+        saveFailed: 'Save request failed: {error}',
+        savedTo: 'Saved. {count} listener(s); the ports are live.',
+        footer: 'Saving writes {path}; the ports are rebuilt in place, no restart needed.',
+        configPath: 'dsh-responses-api-injector.json in the profile directory',
+      },
+    }
+
+    /**
+     * 取一条文案的降级实现：直接用中文词典。
+     *
+     * locale 服务可用时会被替换成绑定后的 t()，因此界面在任何情况下都有字可显示。
+     */
+    let t = (key, params) => {
+      const template = DICT.zh[key] ?? key
+      if (!params) return template
+      return template.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match))
+    }
 
     /** 输入框通用样式。 */
     const fieldStyle = {
@@ -59,7 +129,7 @@ window.__ModuleLoader__.load({
       try {
         return JSON.parse(text)
       } catch {
-        return { ok: false, message: `响应不是 JSON（HTTP ${response.status}）：${text.slice(0, 200)}` }
+        return { ok: false, message: `HTTP ${response.status}: ${text.slice(0, 200)}` }
       }
     }
 
@@ -79,7 +149,7 @@ window.__ModuleLoader__.load({
           setError('')
           onCommit(parsed)
         } catch (e) {
-          setError(`JSON 格式错误：${e.message}`)
+          setError(t('jsonInvalid', { error: e.message }))
         }
       }
 
@@ -124,24 +194,24 @@ window.__ModuleLoader__.load({
         },
       },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
-          h('strong', { style: { fontSize: 14 } }, `监听器 ${index + 1}`),
+          h('strong', { style: { fontSize: 14 } }, `${t('listener')} ${index + 1}`),
           h('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, marginLeft: 'auto', cursor: 'pointer' } },
             h('input', {
               type: 'checkbox',
               checked: listener.enabled !== false,
               onChange: e => patch({ enabled: e.target.checked }),
             }),
-            '启用',
+            t('enabled'),
           ),
           h('button', {
             type: 'button',
             onClick: onRemove,
             style: { fontSize: 12, padding: '4px 12px', borderRadius: 6, cursor: 'pointer' },
-          }, '删除'),
+          }, t('remove')),
         ),
         h('div', { style: { display: 'grid', gridTemplateColumns: '110px 150px', gap: 12 } },
           h('label', { style: { display: 'grid', gap: 5, fontSize: 12 } },
-            h('span', { style: { opacity: 0.75 } }, '端口'),
+            h('span', { style: { opacity: 0.75 } }, t('port')),
             h('input', {
               type: 'number',
               min: 1,
@@ -152,7 +222,7 @@ window.__ModuleLoader__.load({
             }),
           ),
           h('label', { style: { display: 'grid', gap: 5, fontSize: 12 } },
-            h('span', { style: { opacity: 0.75 } }, '绑定地址'),
+            h('span', { style: { opacity: 0.75 } }, t('bindHost')),
             h('input', {
               value: host,
               onChange: e => patch({ host: e.target.value }),
@@ -161,12 +231,12 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { style: hintStyle },
-          '路由的 baseURL 填：',
-          h('code', { style: { wordBreak: 'break-all', fontSize: 11.5 } }, `http://${host}:${port}/<上游域名>/<路径>`),
+          t('baseUrlPrefix'),
+          h('code', { style: { wordBreak: 'break-all', fontSize: 11.5 } }, `http://${host}:${port}/<upstream-host>/<path>`),
         ),
         h(JsonField, {
-          label: '改写规则（按上游域名匹配）',
-          hint: 'match：上游域名。set：直接写进请求体的字段，写什么就注入什么；其中 tools 追加而非覆盖。',
+          label: t('rulesTitle'),
+          hint: t('rulesHint'),
           value: rules,
           placeholder: '[{"match":"token-plan.cn-beijing.maas.aliyuncs.com","set":{"tools":[{"type":"web_search"}],"enable_thinking":true}}]',
           onCommit: parsed => patch({ rules: Array.isArray(parsed) ? parsed : [] }),
@@ -188,10 +258,10 @@ window.__ModuleLoader__.load({
             const result = await callAdmin()
             if (!alive) return
             if (result.ok) setListeners(Array.isArray(result.listeners) ? result.listeners : [])
-            else setStatus({ ok: false, text: result.message ?? '读取配置失败。' })
+            else setStatus({ ok: false, text: result.message ?? t('readFailed') })
           } catch (e) {
             if (!alive) return
-            setStatus({ ok: false, text: `无法连接管理端点 127.0.0.1:${ADMIN_PORT}：${e.message}。请确认插件已启用。` })
+            setStatus({ ok: false, text: t('unreachable', { port: ADMIN_PORT, error: e.message }) })
           }
         })()
         return () => { alive = false }
@@ -203,12 +273,12 @@ window.__ModuleLoader__.load({
           const result = await callAdmin({ body: { listeners: next } })
           if (result.ok) {
             setListeners(next)
-            setStatus({ ok: true, text: result.message ?? '已保存。' })
+            setStatus({ ok: true, text: t('savedTo', { count: next.length }) })
           } else {
-            setStatus({ ok: false, text: result.message ?? '保存被拒绝。' })
+            setStatus({ ok: false, text: t('saveRejected', { message: result.message ?? '' }) })
           }
         } catch (e) {
-          setStatus({ ok: false, text: `保存请求失败：${e.message}` })
+          setStatus({ ok: false, text: t('saveFailed', { error: e.message }) })
         } finally {
           setBusy(false)
         }
@@ -218,20 +288,17 @@ window.__ModuleLoader__.load({
 
       return h('div', { style: { display: 'grid', gap: 16, padding: '4px 2px' } },
         h('div', { style: { display: 'grid', gap: 6 } },
-          h('h2', { style: { margin: 0, fontSize: 18 } }, 'Responses API 请求注入'),
-          h('div', { style: { ...hintStyle, fontSize: 12 } },
-            '在本地回环端口接收 Responses API 请求，按上游域名改写请求体后转发到真实地址。'
-            + '把某条路由的 baseURL 指向本机端口，就能在不改动 DSH 内部的前提下注入任意字段。',
-          ),
+          h('h2', { style: { margin: 0, fontSize: 18 } }, t('title')),
+          h('div', { style: { ...hintStyle, fontSize: 12 } }, t('intro')),
           status
             ? h('div', { style: { fontSize: 12, color: status.ok ? '#2e7d32' : '#c94b4b', lineHeight: 1.6 } }, status.text)
             : null,
         ),
         listeners === null
-          ? h('div', { style: hintStyle }, '正在读取当前配置…')
+          ? h('div', { style: hintStyle }, t('loading'))
           : null,
         listeners !== null && draft.length === 0
-          ? h('div', { style: hintStyle }, '还没有监听器，点击下方按钮新建一个，然后点「保存」。')
+          ? h('div', { style: hintStyle }, t('empty'))
           : null,
         ...draft.map((listener, index) => h(ListenerCard, {
           key: `listener-${index}`,
@@ -249,7 +316,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             onClick: () => setListeners([...draft, blankListener()]),
             style: { padding: '8px 18px', borderRadius: 8, cursor: 'pointer', fontSize: 13 },
-          }, '＋ 新建监听器'),
+          }, t('addListener')),
           h('button', {
             type: 'button',
             disabled: busy || listeners === null,
@@ -261,22 +328,47 @@ window.__ModuleLoader__.load({
               fontSize: 13,
               fontWeight: 600,
             },
-          }, busy ? '保存中…' : '保存'),
+          }, busy ? t('saving') : t('save')),
         ),
-        h('div', { style: hintStyle },
-          `保存会写入 ${CONFIG_PATH_HINT}，端口按新配置就地重建，无需重启。`,
-        ),
+        h('div', { style: hintStyle }, t('footer', { path: t('configPath') })),
       )
     }
 
     return {
       inject: ['slots'],
       apply(ctx) {
+        // locale 是可选的增强：服务出现后再注册词典并换成绑定后的 t()。
+        // 服务缺席时页面对 t 的调用继续走中文词典，不会因为少一个服务而白屏。
+        const attachLocale = child => {
+          const locale = child.get('locale') ?? child.locale
+          if (locale === undefined || typeof locale.register !== 'function') return
+          child.effect(() => locale.register(NS, DICT))
+          const bound = locale.bind(NS)
+          t = (key, params) => {
+            let value
+            try {
+              value = bound(key, params)
+            } catch {
+              value = undefined
+            }
+            if (typeof value !== 'string' || value.length === 0 || value === key) {
+              const template = DICT.zh[key] ?? key
+              if (!params) return template
+              return template.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match))
+            }
+            return value
+          }
+        }
+        // ctx.inject 在宿主较老时可能缺席：退回直接读取，拿不到就保持中文。
+        if (typeof ctx.inject === 'function') ctx.inject(['locale'], attachLocale)
+        else attachLocale(ctx)
+
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
           id: 'dsh-responses-api-injector',
           order: 60,
-          label: () => 'Responses API 请求注入',
+          label: () => t('title'),
+          locale: NS,
         }, RelaySection)))
       },
     }
