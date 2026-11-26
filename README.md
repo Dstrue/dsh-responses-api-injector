@@ -1,4 +1,4 @@
-# responses-api-inject
+# dsh-responses-api-injector
 
 Inject arbitrary fields into Responses API request bodies — including provider-side tools such as `web_search` — through a loopback relay you configure in Settings.
 
@@ -62,7 +62,7 @@ Click **保存**. Changes take effect immediately — no restart, no plugin relo
 ## Where configuration lives
 
 ```
-C:\Users\Dstrue\Documents\deepseek-harness\responses-api-inject.json
+C:\Users\Dstrue\Documents\deepseek-harness\dsh-responses-api-injector.json
 ```
 
 A plain JSON file the plugin reads and writes directly. It is deleted when you save an empty listener list, so nothing is left behind when the plugin is unused.

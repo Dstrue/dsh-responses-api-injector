@@ -1,5 +1,5 @@
 {
-  "name": "responses-api-inject",
+  "name": "dsh-responses-api-injector",
   "version": "0.1.0",
   "type": "module",
   "description": "Inject arbitrary fields into Responses API request bodies through a loopback relay you configure in Settings.",
@@ -15,7 +15,7 @@
   "author": "Dstrue",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Dstrue/responses-api-inject.git"
+    "url": "git+https://github.com/Dstrue/dsh-responses-api-injector.git"
   },
   "scripts": {
     "pack": "pnpm pack"

@@ -13,7 +13,7 @@
  * The first path segment is the upstream host, which is why DSH's route
  * `baseURL` reads `http://127.0.0.1:8787/token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`.
  *
- * @module responses-api-inject/relay
+ * @module dsh-responses-api-injector/relay
  */
 
 /** Hop-by-hop headers that must not be forwarded (RFC 7230 §6.1). */

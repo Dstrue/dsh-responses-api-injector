@@ -3,14 +3,14 @@
  *
  * 页面直接与 Host 插件的管理端点通信：GET 读取当前监听器，POST 保存。
  *
- * 保存由 Host 侧写入 responses-api-inject.json 并就地重建端口，
+ * 保存由 Host 侧写入 dsh-responses-api-injector.json 并就地重建端口，
  * 不经过 DSH 的配置系统，因此不触发 HMR 事务或插件重载。
  *
- * @module responses-api-inject/client
+ * @module dsh-responses-api-injector/client
  */
 
 window.__ModuleLoader__.load({
-  id: 'responses-api-inject',
+  id: 'dsh-responses-api-injector',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
     const ADMIN_PORT = 8786
 
     /** 配置文件位置提示；真实路径由 Host 在保存结果里返回。 */
-    const CONFIG_PATH_HINT = 'profile 目录下的 responses-api-inject.json'
+    const CONFIG_PATH_HINT = 'profile 目录下的 dsh-responses-api-injector.json'
 
     /** 输入框通用样式。 */
     const fieldStyle = {
@@ -274,7 +274,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
-          id: 'responses-api-inject',
+          id: 'dsh-responses-api-injector',
           order: 60,
           label: () => 'Responses API 请求注入',
         }, RelaySection)))

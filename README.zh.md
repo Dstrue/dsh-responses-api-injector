@@ -1,4 +1,4 @@
-# responses-api-inject
+# dsh-responses-api-injector
 
 [English](README.md) | [中文介绍](INTRO.zh.md) | **中文技术文档**
 
@@ -61,10 +61,10 @@ http://127.0.0.1:8787/token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 
 ## 配置文件位置
 
-配置保存在**当前 profile 目录**下的 `responses-api-inject.json`，例如：
+配置保存在**当前 profile 目录**下的 `dsh-responses-api-injector.json`，例如：
 
 ```
-~/.dsh/profiles/desktop/responses-api-inject.json
+~/.dsh/profiles/desktop/dsh-responses-api-injector.json
 ```
 
 顺序：环境变量 `RESPONSES_API_INJECT_CONFIG_PATH` → profile 目录 → `DSH_HOME` / `~/.dsh`。

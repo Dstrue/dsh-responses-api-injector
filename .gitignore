@@ -5,8 +5,8 @@ debug.log
 *.log
 
 # Local configuration written at runtime (contains your listener rules)
-responses-api-inject.json
-.responses-api-inject.*.tmp
+dsh-responses-api-injector.json
+.dsh-responses-api-injector.*.tmp
 
 # Editor and OS noise
 .DS_Store

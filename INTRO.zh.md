@@ -1,4 +1,4 @@
-# responses-api-inject
+# dsh-responses-api-injector
 
 [English](README.md) | **中文**
 
@@ -105,7 +105,7 @@ pnpm pack
 **配置存在一个 JSON 文件里**，不是 DSH 的配置系统：
 
 ```
-~/.dsh/profiles/desktop/responses-api-inject.json
+~/.dsh/profiles/desktop/dsh-responses-api-injector.json
 ```
 
 原因写在 [README.zh.md](README.zh.md) 里：DSH 的配置写入路径要求 volatile 字段，而它的深比较校验会让每次保存都被拒绝。用独立文件反而更可靠。监听器清空时这个文件会被删掉。

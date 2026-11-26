@@ -7,7 +7,7 @@
  *
  * 只允许绑定回环地址：中转能看到调用方的凭据，绝不能暴露到其他机器。
  *
- * @module responses-api-inject
+ * @module dsh-responses-api-injector
  */
 
 import { createServer, request as httpRequest } from 'node:http'
@@ -28,7 +28,7 @@ import {
 } from './relay.js'
 
 /** Cordis 插件名。 */
-export const name = 'responses-api-inject'
+export const name = 'dsh-responses-api-injector'
 
 /**
  * 管理端点端口。
@@ -58,10 +58,10 @@ function resolveConfigPath(ctx) {
   if (override !== undefined && override.length > 0) return override
   const profileDir = ctx.get('profileContext')?.dir
   if (typeof profileDir === 'string' && profileDir.length > 0) {
-    return join(profileDir, 'responses-api-inject.json')
+    return join(profileDir, 'dsh-responses-api-injector.json')
   }
   const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
-  return join(home, 'responses-api-inject.json')
+  return join(home, 'dsh-responses-api-injector.json')
 }
 
 /** 单个请求体的上限，与模型请求的实际体量匹配。 */
@@ -74,7 +74,7 @@ const ALLOWED_HOSTS = new Set(['127.0.0.1', '::1', 'localhost'])
  * 插件配置。
  *
  * 这里只保留一个可选的初始值：真正的持久化配置在 profile 目录下的
- * `responses-api-inject.json` 里，由设置页写入、插件启动时读取。两者都不经过
+ * `dsh-responses-api-injector.json` 里，由设置页写入、插件启动时读取。两者都不经过
  * DSH 的配置系统，因此不会触发 HMR 事务或 Loader 重载。
  */
 export const Config = z.object({
@@ -151,7 +151,7 @@ export function apply(ctx, config) {
       return Array.isArray(parsed?.listeners) ? parsed.listeners : []
     } catch (error) {
       if (error?.code === 'ENOENT') return []
-      ctx.logger.warn('responses-api-inject：配置文件读取失败（%s），按空配置启动', error?.message ?? error)
+      ctx.logger.warn('dsh-responses-api-injector：配置文件读取失败（%s），按空配置启动', error?.message ?? error)
       return []
     }
   }
@@ -191,7 +191,7 @@ export function apply(ctx, config) {
 
     try {
       await mkdir(dirname(CONFIG_PATH), { recursive: true })
-      const temporary = join(dirname(CONFIG_PATH), `.responses-api-inject.${Date.now()}.tmp`)
+      const temporary = join(dirname(CONFIG_PATH), `.dsh-responses-api-injector.${Date.now()}.tmp`)
       await writeFile(temporary, `${JSON.stringify({ listeners: sanitized }, null, 2)}\n`, 'utf8')
       await rename(temporary, CONFIG_PATH)
     } catch (error) {
@@ -262,7 +262,7 @@ export function apply(ctx, config) {
     const target = resolveUpstream(url.pathname)
     if (target === undefined) {
       res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' })
-      res.end('responses-api-inject：路径应为 /<上游域名>/<路径>\n')
+      res.end('dsh-responses-api-injector：路径应为 /<上游域名>/<路径>\n')
       return
     }
     const rule = ruleFor(active.flatMap(entry => (entry.rules ?? [])), target.host)
@@ -273,7 +273,7 @@ export function apply(ctx, config) {
       body = await readBody(req, MAX_BODY_BYTES)
     } catch (error) {
       res.writeHead(413, { 'content-type': 'text/plain; charset=utf-8' })
-      res.end(`responses-api-inject：${error.message}\n`)
+      res.end(`dsh-responses-api-injector：${error.message}\n`)
       return
     }
 
@@ -288,13 +288,13 @@ export function apply(ctx, config) {
         payload = Buffer.from(JSON.stringify(applyRule(parsed, rule)), 'utf8')
       } catch (error) {
         // 解析失败的请求体原样转发：中转不该制造上游本来能处理的失败。
-        ctx.logger.warn('responses-api-inject：无法改写 %s（%s），按原样转发', absolute, error.message)
+        ctx.logger.warn('dsh-responses-api-injector：无法改写 %s（%s），按原样转发', absolute, error.message)
       }
     }
 
     const headers = forwardHeaders(req.headers)
     if (payload.length > 0) headers['content-length'] = String(payload.length)
-    if (rule !== undefined) ctx.logger.info('responses-api-inject：%s %s%s', req.method, absolute, rewritable ? '（已改写）' : '')
+    if (rule !== undefined) ctx.logger.info('dsh-responses-api-injector：%s %s%s', req.method, absolute, rewritable ? '（已改写）' : '')
 
     // 响应原样流回，不做任何解析或记录：中转只负责改写请求体。
     await new Promise(resolve => {
@@ -306,10 +306,10 @@ export function apply(ctx, config) {
         answer.on('error', () => resolve())
       })
       upstream.on('error', error => {
-        ctx.logger.warn('responses-api-inject：上游请求失败 %s：%s', absolute, error.message)
+        ctx.logger.warn('dsh-responses-api-injector：上游请求失败 %s：%s', absolute, error.message)
         if (!res.headersSent) {
           res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' })
-          res.end(`responses-api-inject：上游请求失败：${error.message}\n`)
+          res.end(`dsh-responses-api-injector：上游请求失败：${error.message}\n`)
         } else res.end()
         resolve()
       })
@@ -324,17 +324,17 @@ export function apply(ctx, config) {
     if (listeners.has(key)) return
     const server = createServer((req, res) => {
       handle(req, res).catch(error => {
-        ctx.logger.error('responses-api-inject：请求处理失败 %s', error?.stack ?? error)
+        ctx.logger.error('dsh-responses-api-injector：请求处理失败 %s', error?.stack ?? error)
         if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
-        res.end('responses-api-inject：内部错误\n')
+        res.end('dsh-responses-api-injector：内部错误\n')
       })
     })
     server.on('error', error => {
-      ctx.logger.error('responses-api-inject：无法监听 %s：%s', key, error.message)
+      ctx.logger.error('dsh-responses-api-injector：无法监听 %s：%s', key, error.message)
       listeners.delete(key)
     })
     server.listen(entry.port, entry.host, () => {
-      ctx.logger.info('responses-api-inject：已监听 http://%s:%d → /<上游域名>/<路径>', entry.host, entry.port)
+      ctx.logger.info('dsh-responses-api-injector：已监听 http://%s:%d → /<上游域名>/<路径>', entry.host, entry.port)
     })
     listeners.set(key, server)
   }
@@ -343,7 +343,7 @@ export function apply(ctx, config) {
   const close = () => {
     for (const [key, server] of listeners) {
       server.close()
-      ctx.logger.info('responses-api-inject：已关闭 %s', key)
+      ctx.logger.info('dsh-responses-api-injector：已关闭 %s', key)
     }
     listeners.clear()
   }
@@ -356,16 +356,16 @@ export function apply(ctx, config) {
    */
   const adminServer = createServer((req, res) => {
     handleAdmin(req, res).catch(error => {
-      ctx.logger.error('responses-api-inject：管理端点处理失败 %s', error?.stack ?? error)
+      ctx.logger.error('dsh-responses-api-injector：管理端点处理失败 %s', error?.stack ?? error)
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' })
       res.end(JSON.stringify({ ok: false, message: '管理端点内部错误' }))
     })
   })
   adminServer.on('error', error => {
-    ctx.logger.error('responses-api-inject：管理端点无法监听 %s:%d：%s', ADMIN_HOST, ADMIN_PORT, error.message)
+    ctx.logger.error('dsh-responses-api-injector：管理端点无法监听 %s:%d：%s', ADMIN_HOST, ADMIN_PORT, error.message)
   })
   adminServer.listen(ADMIN_PORT, ADMIN_HOST, () => {
-    ctx.logger.info('responses-api-inject：管理端点 http://%s:%d/__relay/config', ADMIN_HOST, ADMIN_PORT)
+    ctx.logger.info('dsh-responses-api-injector：管理端点 http://%s:%d/__relay/config', ADMIN_HOST, ADMIN_PORT)
   })
 
   /** 让已绑定的监听器与配置保持一致。 */
@@ -377,19 +377,19 @@ export function apply(ctx, config) {
         if (!normalized.enabled) return
         const key = `${normalized.host}:${normalized.port}`
         if (wanted.has(key)) {
-          ctx.logger.error('responses-api-inject：端口 %s 被重复配置，保留第一个', key)
+          ctx.logger.error('dsh-responses-api-injector：端口 %s 被重复配置，保留第一个', key)
           return
         }
         wanted.set(key, normalized)
       } catch (error) {
-        ctx.logger.error('responses-api-inject：%s', error.message)
+        ctx.logger.error('dsh-responses-api-injector：%s', error.message)
       }
     })
     for (const [key, server] of listeners) {
       if (!wanted.has(key)) {
         server.close()
         listeners.delete(key)
-        ctx.logger.info('responses-api-inject：已关闭 %s', key)
+        ctx.logger.info('dsh-responses-api-injector：已关闭 %s', key)
       }
     }
     for (const entry of wanted.values()) bind(entry)
@@ -402,7 +402,7 @@ export function apply(ctx, config) {
     // 文件存在则以它为准；文件缺失（首次使用）时保留配置里给的初始值。
     if (fromFile.length > 0 || active.length === 0) {
       active = fromFile
-      ctx.logger.info('responses-api-inject：已从 %s 载入 %d 个监听器', CONFIG_PATH, fromFile.length)
+      ctx.logger.info('dsh-responses-api-injector：已从 %s 载入 %d 个监听器', CONFIG_PATH, fromFile.length)
     }
     reconcile()
   })()
