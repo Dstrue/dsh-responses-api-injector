@@ -2,6 +2,8 @@
 
 [English](README.md) | [中文介绍](INTRO.zh.md) | **中文技术文档**
 
+<sub>在 AI 辅助下开发（DeepSeek Harness agent）。</sub>
+
 通过本地回环中转，把任意字段注入 Responses API 请求体 —— 包括 `web_search` 这类只有服务端才会执行的内置工具。
 
 ## 为什么需要它
@@ -101,6 +103,4 @@ pnpm pack    # 生成可安装的 .tgz
 
 ## 许可证
 
-MIT © Dstrue
-
-在 AI 辅助下开发（DeepSeek Harness agent）。
+MIT

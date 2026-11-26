@@ -1,6 +1,8 @@
 # dsh-responses-api-injector
 
-[English](README.md) | **中文**
+[English](README.md) | **中文介绍** | [中文技术文档](README.zh.md)
+
+<sub>在 AI 辅助下开发（DeepSeek Harness agent）。</sub>
 
 > 在不修改 DeepSeek Harness 一行源码的前提下，改写它发出去的 Responses API 请求报文。
 
@@ -136,6 +138,4 @@ pnpm pack
 
 ## 许可证
 
-MIT © Dstrue
-
-在 AI 辅助下开发（DeepSeek Harness agent）。
+MIT

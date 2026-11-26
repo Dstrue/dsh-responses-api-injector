@@ -4,6 +4,8 @@ Inject arbitrary fields into Responses API request bodies — including provider
 
 **English** | [中文介绍](INTRO.zh.md) | [中文技术文档](README.zh.md)
 
+<sub>Developed with AI assistance (DeepSeek Harness agent).</sub>
+
 ## Why
 
 Some providers expose server-side tools that only activate when the request body names them:
@@ -93,6 +95,4 @@ The port can be overridden with `RESPONSES_API_INJECT_ADMIN_PORT`, but the Setti
 
 ## Licence
 
-MIT © Dstrue
-
-Developed with AI assistance (DeepSeek Harness agent).
+MIT

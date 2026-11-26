@@ -2,7 +2,7 @@
   "name": "dsh-responses-api-injector",
   "version": "0.1.0",
   "type": "module",
-  "description": "Inject arbitrary fields into Responses API request bodies through a loopback relay you configure in Settings.",
+  "description": "通过本地回环中转，把任意字段注入 Responses API 请求体，端口与规则在设置页配置。",
   "keywords": [
     "dsh",
     "dsh-plugin",
